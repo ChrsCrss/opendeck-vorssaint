@@ -40,6 +40,8 @@ Restart OpenDeck, then drag **Keep Awake** from the **Vorssaint** category onto 
 
 Select the key in OpenDeck. The property inspector lets you set the modifiers and the key of the shortcut. It must match the Keep Awake shortcut in Vorssaint (default ⌃⌥⌘K). It also offers an **Icon** choice, matching Vorssaint's own: logo (default), coffee cup, eye, moon or light bulb. Grey means off, orange means on. The settings are stored globally, so every Keep Awake key uses them.
 
+Holding the key for half a second runs the **Long press** action (default: open Vorssaint settings). The other actions (Dynamic Island, clipboard history, screenshot, shelf, scratchpad, command bar) send Vorssaint's own global shortcut, read from its preferences, so enable that shortcut in Vorssaint first. A short press toggles on release.
+
 ## Limitations
 
 - A session started by Vorssaint itself (app trigger, power, external display) also shows as on, because the assertion exists. Pressing the key then ends it and suppresses the automation until its conditions clear. That is Vorssaint's behaviour.

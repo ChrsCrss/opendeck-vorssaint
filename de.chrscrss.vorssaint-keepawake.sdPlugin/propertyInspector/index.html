@@ -31,19 +31,36 @@
 			</select>
 		</label>
 	</div>
+	<div class="row">
+		<label>Long press
+			<select id="longPress">
+				<option value="settings">Open Vorssaint settings</option>
+				<option value="island">Dynamic Island</option>
+				<option value="clipboard">Clipboard history</option>
+				<option value="screenshot">Screenshot</option>
+				<option value="shelf">Shelf</option>
+				<option value="scratchpad">Scratchpad</option>
+				<option value="commandBar">Command bar</option>
+				<option value="none">Nothing</option>
+			</select>
+		</label>
+	</div>
+	<p>All long-press actions except settings use Vorssaint's own shortcut. Enable it in Vorssaint first.</p>
 	<p>Must match the shortcut set in Vorssaint (default ⌃⌥⌘K). OpenDeck needs Accessibility permission to send it.</p>
 	<script>
-		const defaults = { key: "K", control: true, option: true, command: true, shift: false, symbol: "vorssaint" };
+		const defaults = { key: "K", control: true, option: true, command: true, shift: false, symbol: "vorssaint", longPress: "settings" };
 		let ws, uuid, settings = { ...defaults };
 		function render() {
 			for (const id of ["control", "option", "command", "shift"]) document.getElementById(id).checked = !!settings[id];
 			document.getElementById("key").value = settings.key || "";
 			document.getElementById("symbol").value = settings.symbol || "vorssaint";
+			document.getElementById("longPress").value = settings.longPress || "settings";
 		}
 		function save() {
 			for (const id of ["control", "option", "command", "shift"]) settings[id] = document.getElementById(id).checked;
 			settings.key = document.getElementById("key").value.toUpperCase();
 			settings.symbol = document.getElementById("symbol").value;
+			settings.longPress = document.getElementById("longPress").value;
 			ws.send(JSON.stringify({ event: "setGlobalSettings", context: uuid, payload: settings }));
 		}
 		function connectElgatoStreamDeckSocket(port, inUUID, registerEvent) {

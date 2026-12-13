@@ -8,7 +8,7 @@ const WebSocket = require("ws");
 
 const ASSERTION = "Vorssaint: keep the Mac awake";
 const POLL_MS = 2000;
-const DEFAULT_SETTINGS = { key: "K", control: true, option: true, command: true, shift: false, symbol: "vorssaint" };
+const DEFAULT_SETTINGS = { key: "K", control: true, option: true, command: true, shift: false, symbol: "vorssaint", longPress: "settings" };
 
 // Key images per symbol: [off, on]. Paths are relative to the plugin folder.
 const SYMBOLS = Object.fromEntries(["vorssaint", "coffee", "eye", "moon", "light"].map((n) => [n, [`imgs/${n}-off`, `imgs/${n}-on`]]));
@@ -18,6 +18,20 @@ const KEY_CODES = {
 	A: 0, S: 1, D: 2, F: 3, H: 4, G: 5, Z: 6, X: 7, C: 8, V: 9, B: 11, Q: 12, W: 13, E: 14, R: 15,
 	Y: 16, T: 17, "1": 18, "2": 19, "3": 20, "4": 21, "6": 22, "5": 23, "9": 25, "7": 26, "8": 28,
 	"0": 29, O: 31, U: 32, I: 34, P: 35, L: 37, J: 38, K: 40, N: 45, M: 46,
+};
+
+const LONG_PRESS_MS = 500;
+const BUNDLE_ID = "com.vorssaint.utils";
+
+// Long-press actions that Vorssaint only exposes as global shortcuts.
+// [shortcut preference, fallback value, enabled by default] as registered by Vorssaint.
+const LONG_PRESS = {
+	island: ["notchShortcut", "control+option+command:34", false],
+	clipboard: ["clipboardHistoryShortcut", "control+option+command:9", true],
+	screenshot: ["screenshotShortcut", "control+option+command:21", false],
+	shelf: ["shelfShortcut", "control+option+command:2", true],
+	scratchpad: ["scratchpadShortcut", "control+option+command:45", false],
+	commandBar: ["commandBarShortcut", "option:49", false],
 };
 
 function arg(name) {
@@ -121,6 +135,57 @@ async function toggle(context) {
 	}
 }
 
+// Reads Vorssaint's own preference so a changed shortcut needs no plugin setup.
+async function vorssaintPref(key) {
+	const { error, stdout } = await run("/usr/bin/defaults", ["read", BUNDLE_ID, key]);
+	return error ? null : stdout.trim();
+}
+
+async function longPress(context) {
+	const action = settings.longPress;
+	if (action === "none") return;
+	const fail = (reason) => {
+		console.error(`long press ${action}: ${reason}`);
+		send({ event: "showAlert", context });
+	};
+	if (action === "settings") {
+		// Opening an already running Vorssaint shows its settings.
+		const { error, stderr } = await run("/usr/bin/open", ["-b", BUNDLE_ID]);
+		return error ? fail(stderr.trim()) : undefined;
+	}
+	if (!LONG_PRESS[action]) return fail("unknown action");
+	if (!(await isRunning())) return fail("Vorssaint is not running");
+	const [key, fallback, enabledByDefault] = LONG_PRESS[action];
+	const enabled = await vorssaintPref(`${key}Enabled`);
+	if (!(enabled === null ? enabledByDefault : enabled === "1")) {
+		return fail(`enable the shortcut in Vorssaint settings (${key})`);
+	}
+	const match = /^([a-z+]*):(\d+)$/.exec((await vorssaintPref(key)) || fallback);
+	if (!match) return fail("unreadable shortcut");
+	const using = match[1].split("+").filter(Boolean).map((m) => `${m} down`).join(", ");
+	const script = `tell application "System Events" to key code ${match[2]}${using ? ` using {${using}}` : ""}`;
+	const { error, stderr } = await run("/usr/bin/osascript", ["-e", script]);
+	if (error) fail(stderr.trim() || error.message);
+}
+
+const presses = new Map(); // context -> pending long-press timer
+
+function keyDown(context) {
+	clearTimeout(presses.get(context));
+	presses.set(context, setTimeout(() => {
+		presses.delete(context);
+		longPress(context);
+	}, LONG_PRESS_MS));
+}
+
+// A short press toggles on release; after a long press the timer is already gone.
+async function keyUp(context) {
+	if (!presses.has(context)) return;
+	clearTimeout(presses.get(context));
+	presses.delete(context);
+	await toggle(context);
+}
+
 ws.on("open", () => {
 	send({ event: registerEvent, uuid: pluginUUID });
 	send({ event: "getGlobalSettings", context: pluginUUID });
@@ -146,7 +211,10 @@ ws.on("message", async (raw) => {
 			stopPollingIfIdle();
 			break;
 		case "keyDown":
-			await toggle(msg.context);
+			keyDown(msg.context);
+			break;
+		case "keyUp":
+			await keyUp(msg.context);
 			break;
 		case "didReceiveGlobalSettings":
 			settings = { ...DEFAULT_SETTINGS, ...(msg.payload && msg.payload.settings) };
