@@ -8,13 +8,10 @@ const WebSocket = require("ws");
 
 const ASSERTION = "Vorssaint: keep the Mac awake";
 const POLL_MS = 2000;
-const DEFAULT_SETTINGS = { key: "K", control: true, option: true, command: true, shift: false, symbol: "saturn" };
+const DEFAULT_SETTINGS = { key: "K", control: true, option: true, command: true, shift: false, symbol: "vorssaint" };
 
 // Key images per symbol: [off, on]. Paths are relative to the plugin folder.
-const SYMBOLS = {
-	saturn: ["imgs/off", "imgs/on"],
-	coffee: ["imgs/coffee-off", "imgs/coffee-on"],
-};
+const SYMBOLS = Object.fromEntries(["vorssaint", "coffee", "eye", "moon", "light"].map((n) => [n, [`imgs/${n}-off`, `imgs/${n}-on`]]));
 
 // ANSI virtual key codes (layout independent, same as Vorssaint's kVK_ANSI_*).
 const KEY_CODES = {
@@ -61,7 +58,7 @@ async function isKeepAwakeActive() {
 }
 
 function applySymbol(context) {
-	const images = SYMBOLS[settings.symbol] || SYMBOLS.saturn;
+	const images = SYMBOLS[settings.symbol] || SYMBOLS.vorssaint;
 	images.forEach((image, state) => send({ event: "setImage", context, payload: { image, state } }));
 }
 

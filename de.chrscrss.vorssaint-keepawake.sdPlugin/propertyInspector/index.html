@@ -23,19 +23,22 @@
 	<div class="row">
 		<label>Icon
 			<select id="symbol">
-				<option value="saturn">Vorssaint logo</option>
+				<option value="vorssaint">Vorssaint logo</option>
 				<option value="coffee">Coffee cup</option>
+				<option value="eye">Eye</option>
+				<option value="moon">Moon</option>
+				<option value="light">Light bulb</option>
 			</select>
 		</label>
 	</div>
 	<p>Must match the shortcut set in Vorssaint (default ⌃⌥⌘K). OpenDeck needs Accessibility permission to send it.</p>
 	<script>
-		const defaults = { key: "K", control: true, option: true, command: true, shift: false, symbol: "saturn" };
+		const defaults = { key: "K", control: true, option: true, command: true, shift: false, symbol: "vorssaint" };
 		let ws, uuid, settings = { ...defaults };
 		function render() {
 			for (const id of ["control", "option", "command", "shift"]) document.getElementById(id).checked = !!settings[id];
 			document.getElementById("key").value = settings.key || "";
-			document.getElementById("symbol").value = settings.symbol || "saturn";
+			document.getElementById("symbol").value = settings.symbol || "vorssaint";
 		}
 		function save() {
 			for (const id of ["control", "option", "command", "shift"]) settings[id] = document.getElementById(id).checked;

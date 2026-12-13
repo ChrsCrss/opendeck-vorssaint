@@ -38,7 +38,7 @@ Restart OpenDeck, then drag **Keep Awake** from the **Vorssaint** category onto 
 
 ## Configure
 
-Select the key in OpenDeck. The property inspector lets you set the modifiers and the key of the shortcut. It must match the Keep Awake shortcut in Vorssaint (default ⌃⌥⌘K). It also offers an **Icon** choice: the Vorssaint logo (default) or a coffee cup. The settings are stored globally, so every Keep Awake key uses them.
+Select the key in OpenDeck. The property inspector lets you set the modifiers and the key of the shortcut. It must match the Keep Awake shortcut in Vorssaint (default ⌃⌥⌘K). It also offers an **Icon** choice, matching Vorssaint's own: logo (default), coffee cup, eye, moon or light bulb. Grey means off, orange means on. The settings are stored globally, so every Keep Awake key uses them.
 
 ## Limitations
 
@@ -59,7 +59,7 @@ de.chrscrss.vorssaint-keepawake.sdPlugin/
 ├── manifest.json            action, states, icons
 ├── bin/plugin.js            plugin logic (Node, uses ws)
 ├── propertyInspector/       shortcut settings UI
-├── imgs/                    plugin, category, logo and coffee-cup on/off icons (SVG + PNG)
+├── imgs/                    plugin, category and on/off key images
 └── package.json             dependency: ws
 ```
 
@@ -68,5 +68,7 @@ de.chrscrss.vorssaint-keepawake.sdPlugin/
 Early version. The state detection is tested against a simulated OpenDeck server; the shortcut toggle and the property inspector have only been tried by hand.
 
 This is an unofficial plugin and is not affiliated with Vorssaint or OpenDeck.
+
+The coffee cup, eye, moon and light bulb images are rendered from Apple's SF Symbols. They remain © Apple, are subject to Apple's SF Symbols license terms and are not covered by this repository's license.
 
 The Vorssaint logo used in the icons is © Vorssaint and reserved brand material under the [Vorssaint trademark notice](https://github.com/vorssaint/vorssaint-utils/blob/main/TRADEMARKS.md). It is not covered by this repository's license and is only used to identify the app this plugin controls.
